@@ -21,6 +21,7 @@ PAGES = {
     ],
     "Renta fija": [
         st.Page("app_pages/bonos.py", title="Bonos corporativos", icon=":material/show_chart:", url_path="bonos"),
+        st.Page("app_pages/emisiones.py", title="Análisis de emisiones", icon=":material/query_stats:", url_path="emisiones"),
     ],
     "Estrategia": [
         st.Page("app_pages/estrategia.py", title="Market Views y carteras", icon=":material/insights:", url_path="estrategia"),
@@ -29,3 +30,4 @@ PAGES = {
 }
 
 st.navigation(PAGES, position="top").run()
+
