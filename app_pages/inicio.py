@@ -18,10 +18,13 @@ except DataError as e:
     st.warning(str(e), icon=":material/warning:")
 
 ui.section("Secciones")
-c1, c2, c3 = st.columns(3)
+c1, c4, c2, c3 = st.columns(4)
 with c1:
     ui.tile("Bonos corporativos", "Curva de rendimiento IG y HY, decisiones de inversión, tabla de datos y ETFs de renta fija.")
     st.page_link("app_pages/bonos.py", label="Abrir dashboard", icon=":material/arrow_forward:")
+with c4:
+    ui.tile("Análisis de emisiones", "Evolución histórica de YTM y G-spread de cada emisión analizada, con su resumen y comparación.")
+    st.page_link("app_pages/emisiones.py", label="Ver análisis", icon=":material/arrow_forward:")
 with c2:
     reportes = list_reports()
     ultimo = reportes[0].label if reportes else "sin reportes"
@@ -32,3 +35,4 @@ with c3:
     st.page_link("app_pages/recursos.py", label="Ir a recursos", icon=":material/arrow_forward:")
 
 ui.footer()
+
