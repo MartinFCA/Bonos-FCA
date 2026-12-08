@@ -16,11 +16,26 @@ _SEGMENT_LEGEND = alt.Legend(
 )
 
 
+# Formato argentino en ejes y tooltips: meses en castellano, coma decimal, punto de miles.
+_LOCALE_ES = {
+    "number": {"decimal": ",", "thousands": ".", "grouping": [3], "currency": ["$", ""]},
+    "time": {
+        "dateTime": "%A, %e de %B de %Y, %X", "date": "%d/%m/%Y", "time": "%H:%M:%S",
+        "periods": ["AM", "PM"],
+        "days": ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+        "shortDays": ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+        "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                   "septiembre", "octubre", "noviembre", "diciembre"],
+        "shortMonths": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+    },
+}
+
+
 def _style(chart: alt.TopLevelMixin, height: int) -> alt.TopLevelMixin:
     font = "Source Sans, Source Sans Pro, Segoe UI, sans-serif"
     return (
         chart.properties(height=height, background="transparent")
-        .configure(font=font)
+        .configure(font=font, locale=_LOCALE_ES)
         .configure_view(stroke=None)
         .configure_axis(
             labelColor=BRAND["muted"], titleColor=BRAND["muted"], labelFontSize=12, titleFontSize=12,
@@ -106,3 +121,69 @@ def etf_curve(etfs: pd.DataFrame, height: int = 360) -> alt.TopLevelMixin:
     )
     etiquetas = base.mark_text(dy=-14, fontSize=11, fontWeight=600).encode(text="ticker:N")
     return _style(lineas + puntos + etiquetas, height)
+
+
+def _hover_layers(base: alt.Chart, field: str, tooltip: list) -> list:
+    """Línea vertical y punto que siguen al mouse, con el detalle del día."""
+    hover = alt.selection_point(fields=["fecha"], nearest=True, on="pointerover", empty=False, clear="pointerout")
+    regla = (
+        base.mark_rule(color=BRAND["muted"], strokeWidth=1, strokeDash=[2, 2])
+        .encode(opacity=alt.condition(hover, alt.value(0.8), alt.value(0)), tooltip=tooltip)
+        .add_params(hover)
+    )
+    punto = base.mark_circle(size=60, stroke="white", strokeWidth=1.5).encode(
+        y=f"{field}:Q", opacity=alt.condition(hover, alt.value(1), alt.value(0)),
+    )
+    return [regla, punto]
+
+
+def issue_history(serie: pd.DataFrame, field: str, titulo_eje: str, fmt: str, height: int = 380) -> alt.TopLevelMixin:
+    """Serie diaria de una emisión (YTM o G-spread) con la línea de promedio del período."""
+    df = serie.dropna(subset=[field])
+    promedio = df[field].mean()
+    x = alt.X("fecha:T", title=None, axis=alt.Axis(format="%b %y", labelAngle=0, tickCount=8))
+    y = alt.Y(f"{field}:Q", title=titulo_eje, scale=alt.Scale(zero=False), axis=alt.Axis(format=fmt))
+    base = alt.Chart(df).encode(x=x)
+
+    area = base.mark_area(
+        color=alt.Gradient(gradient="linear", x1=1, x2=1, y1=1, y2=0,
+                           stops=[alt.GradientStop(color="white", offset=0),
+                                  alt.GradientStop(color="#C9D3E6", offset=1)]),
+        opacity=0.55,
+    ).encode(y=y, y2=alt.datum(df[field].min()))
+    linea = base.mark_line(color=BRAND["navy"], strokeWidth=1.8).encode(y=y)
+    prom = (
+        alt.Chart(pd.DataFrame({"v": [promedio]})).mark_rule(color=BRAND["gold"], strokeDash=[6, 4], strokeWidth=1.8)
+        .encode(y="v:Q")
+    )
+    prom_txt = (
+        alt.Chart(pd.DataFrame({"v": [promedio], "f": [df["fecha"].max()], "t": ["Promedio del período"]}))
+        .mark_text(align="right", dy=-8, color=BRAND["gold"], fontSize=11, fontWeight=600)
+        .encode(y="v:Q", x="f:T", text="t:N")
+    )
+    ultimo = base.transform_window(rank="rank()", sort=[alt.SortField("fecha", order="descending")]) \
+        .transform_filter("datum.rank == 1").mark_circle(size=70, color=BRAND["navy"], stroke="white", strokeWidth=1.5) \
+        .encode(y=y)
+
+    tooltip = [alt.Tooltip("fecha:T", title="Fecha", format="%d/%m/%Y"),
+               alt.Tooltip(f"{field}:Q", title=titulo_eje, format=fmt)]
+    if "precio" in df:
+        tooltip.append(alt.Tooltip("precio:Q", title="Precio", format=".2f"))
+    capas = [area, linea, prom, prom_txt, ultimo, *_hover_layers(base, field, tooltip)]
+    return _style(alt.layer(*capas), height)
+
+
+def issues_compare(series: pd.DataFrame, field: str, titulo_eje: str, fmt: str, height: int = 420) -> alt.TopLevelMixin:
+    """Varias emisiones superpuestas; `series` tiene columnas fecha, emision y el campo."""
+    seleccion = alt.selection_point(fields=["emision"], bind="legend")
+    base = alt.Chart(series.dropna(subset=[field])).encode(
+        x=alt.X("fecha:T", title=None, axis=alt.Axis(format="%b %y", labelAngle=0, tickCount=8)),
+        y=alt.Y(f"{field}:Q", title=titulo_eje, scale=alt.Scale(zero=False), axis=alt.Axis(format=fmt)),
+        color=alt.Color("emision:N", title=None, legend=alt.Legend(orient="top", direction="horizontal"),
+                        scale=alt.Scale(range=[BRAND["navy"], BRAND["gold"], "#1E8E5A", "#B5473A", "#6B7489", "#2E5C9A"])),
+        opacity=alt.condition(seleccion, alt.value(1), alt.value(0.15)),
+        tooltip=[alt.Tooltip("emision:N", title="Emisión"), alt.Tooltip("fecha:T", title="Fecha", format="%d/%m/%Y"),
+                 alt.Tooltip(f"{field}:Q", title=titulo_eje, format=fmt)],
+    )
+    return _style(base.mark_line(strokeWidth=1.8).add_params(seleccion), height)
+
