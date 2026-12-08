@@ -87,6 +87,29 @@ _CSS = f"""
   color: {B['muted']}; font-size: 12px;
 }}
 
+.fca-panel {{ background: {B['card']}; border: 1px solid {B['border']}; border-radius: 4px; overflow: hidden; }}
+.fca-panel__head {{
+  display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: {B['navy']}; color: #fff;
+  font-size: 13px; font-weight: 600; letter-spacing: .02em;
+}}
+.fca-panel__head::before {{ content: ''; width: 3px; height: 14px; background: {B['gold']}; }}
+.fca-panel__last {{ background: #EEF1F6; padding: 12px 14px; }}
+.fca-panel__last span {{ display: block; color: {B['muted']}; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }}
+.fca-panel__last b {{ color: {B['navy']}; font-size: 30px; font-weight: 700; line-height: 1.2; }}
+.fca-panel__row {{
+  display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid {B['border']};
+  font-size: 14px; color: {B['text']};
+}}
+.fca-panel__row b {{ font-weight: 600; }}
+.fca-panel__var {{ padding: 10px 14px; border-top: 1px solid {B['border']}; font-size: 13px; color: {B['muted']}; }}
+.fca-panel__var b {{ font-size: 16px; margin-left: 6px; }}
+.fca-chart-head {{
+  display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: #EEF1F6; border-radius: 4px;
+  color: {B['navy']}; font-size: 13px; font-weight: 600; margin-bottom: 4px;
+}}
+.fca-chart-head::before {{ content: ''; width: 3px; height: 14px; background: {B['navy']}; }}
+.fca-note {{ color: {B['muted']}; font-size: 12px; margin-top: 4px; }}
+
 [data-testid="stTabs"] button[role="tab"] p {{ font-weight: 600; }}
 [data-testid="stSidebar"] {{ border-right: 1px solid {B['border']}; }}
 @media (max-width: 640px) {{
@@ -115,6 +138,22 @@ def fmt_pp(value) -> str:
         return "—"
     value = round(value, 2) + 0.0
     return f"{value:+.2f} pp"
+
+
+def fmt_es(value, decimals: int = 2) -> str:
+    """Número con formato argentino: 1.271,45."""
+    if value is None or pd.isna(value):
+        return "—"
+    txt = f"{value:,.{decimals}f}"
+    return txt.replace(",", "§").replace(".", ",").replace("§", ".")
+
+
+_MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def fmt_fecha_corta(value) -> str:
+    """03-dic-26"""
+    return f"{value.day:02d}-{_MESES_CORTOS[value.month - 1]}-{value:%y}" if pd.notna(value) else "—"
 
 
 def fmt_date(value) -> str:
@@ -177,6 +216,33 @@ def bond_cards(df: pd.DataFrame) -> None:
     st.html(f'<div class="fca-cards">{"".join(cards)}</div>')
 
 
+def chart_head(title: str) -> None:
+    st.html(f'<div class="fca-chart-head">{esc(title)}</div>')
+
+
+def summary_panel(res, unidad: str) -> None:
+    """Panel 'Resumen' de una serie: último valor, promedio, mínimo, máximo, inicio y variación."""
+    if res is None:
+        st.html('<div class="fca-panel"><div class="fca-panel__head">Resumen</div>'
+                '<div class="fca-panel__row">Sin datos en el período</div></div>')
+        return
+    if unidad == "%":
+        val = lambda v: f"{fmt_es(v)}%"
+    else:
+        val = lambda v: f"{fmt_es(v, 0)} pb"
+    var = res.variacion_pb
+    var_cls = "up" if var > 0.5 else "down" if var < -0.5 else ""
+    filas = [("Promedio", res.promedio), ("Mínimo", res.minimo), ("Máximo", res.maximo),
+             (f"Inicio {fmt_fecha_corta(res.fecha_inicio)}", res.inicio)]
+    st.html(f"""
+    <div class="fca-panel">
+      <div class="fca-panel__head">Resumen</div>
+      <div class="fca-panel__last"><span>Último · {fmt_fecha_corta(res.fecha_ultimo)}</span><b>{val(res.ultimo)}</b></div>
+      {"".join(f'<div class="fca-panel__row"><span>{esc(k)}</span><b>{val(v)}</b></div>' for k, v in filas)}
+      <div class="fca-panel__var">Var. en el período<b class="{var_cls}">{"+" if var > 0 else ""}{fmt_es(var, 0)} pb</b></div>
+    </div>""")
+
+
 def tile(title: str, text: str) -> None:
     st.html(f'<div class="fca-tile"><h3>{esc(title)}</h3><p>{esc(text)}</p></div>')
 
@@ -187,6 +253,12 @@ def footer(note: str = "") -> None:
       <span>© {date.today().year} FCA Asset Management · Uso interno. No constituye recomendación de inversión.</span>
       <span>{esc(note)}</span>
     </div>""")
+
+
+def page_setup(title: str, subtitle: str = "") -> None:
+    """Tema + encabezado; se llama al principio de cada página."""
+    apply_theme()
+    header(title, subtitle)
 
 
 def page_setup(title: str, subtitle: str = "") -> None:
