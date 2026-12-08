@@ -259,9 +259,3 @@ def page_setup(title: str, subtitle: str = "") -> None:
     """Tema + encabezado; se llama al principio de cada página."""
     apply_theme()
     header(title, subtitle)
-
-
-def page_setup(title: str, subtitle: str = "") -> None:
-    """Tema + encabezado; se llama al principio de cada página."""
-    apply_theme()
-    header(title, subtitle)

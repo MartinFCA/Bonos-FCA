@@ -35,4 +35,3 @@ with c3:
     st.page_link("app_pages/recursos.py", label="Ir a recursos", icon=":material/arrow_forward:")
 
 ui.footer()
-

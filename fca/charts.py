@@ -186,4 +186,3 @@ def issues_compare(series: pd.DataFrame, field: str, titulo_eje: str, fmt: str, 
                  alt.Tooltip(f"{field}:Q", title=titulo_eje, format=fmt)],
     )
     return _style(base.mark_line(strokeWidth=1.8).add_params(seleccion), height)
-

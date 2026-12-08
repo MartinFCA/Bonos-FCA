@@ -13,7 +13,7 @@ streamlit run Inicio.py
 
 ```
 Inicio.py              Punto de entrada: configuración y menú de navegación
-app_pages/             Una página por archivo (Inicio, Bonos, Estrategia, Recursos)
+app_pages/             Una página por archivo (Inicio, Bonos, Emisiones, Estrategia, Recursos)
 fca/
   config.py            Rutas de datos, colores y constantes de marca
   ui.py                Encabezado, tarjetas, KPIs, pie de página (HTML escapado)
@@ -22,11 +22,13 @@ fca/
     cleaning.py        Conversión tolerante de números, porcentajes y fechas
     bonds.py           Universo de bonos y curva de tendencia
     etfs.py            ETFs de renta fija
+    issues.py          Series históricas de emisiones (Cbonds)
     reports.py         Catálogo de reportes Market Views
 data/
   bonos.xlsx           Universo de bonos
   etfs.xlsx            ETFs
   market_views/        Reportes HTML: FCA_Market_Views_<Mes><Año>[_<versión>].html
+  emisiones/           Series históricas por bono exportadas de Cbonds (.xlsx)
 .streamlit/config.toml Tema visual y opciones de seguridad
 ```
 
@@ -39,6 +41,11 @@ data/
   Los bonos con decisión `Done` no se muestran.
 - **Market Views**: copiar el HTML nuevo en `data/market_views/` con el formato de nombre indicado.
   El más reciente aparece primero automáticamente.
+
+- **Análisis de emisiones**: exportar de Cbonds la serie histórica del bono (Excel) y copiarla en
+  `data/emisiones/`. El nombre del archivo no importa: el emisor, cupón, vencimiento e ISIN se leen de la
+  primera fila del Excel. Para actualizar un bono, reemplazar su archivo por la exportación nueva.
+  Los días sin cotización bid/ask se excluyen automáticamente.
 
 La caché se invalida sola cuando cambia un archivo.
 

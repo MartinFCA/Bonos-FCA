@@ -30,4 +30,3 @@ PAGES = {
 }
 
 st.navigation(PAGES, position="top").run()
-
