@@ -1,4 +1,5 @@
 [server]
+# Protecciones activas.
 enableXsrfProtection = true
 enableCORS = true
 maxUploadSize = 10
@@ -8,18 +9,49 @@ runOnSave = false
 gatherUsageStats = false
 
 [client]
+# No mostrar trazas de error con rutas y código a los visitantes.
 showErrorDetails = "none"
 toolbarMode = "minimal"
 
 [runner]
 fastReruns = true
 
+# ── Institutional Dark ─────────────────────────────────────────────────────
+# Los mismos valores viven en fca/config.py (TOKENS); si cambia uno, cambiar ambos.
 [theme]
-base = "light"
-primaryColor = "#1C2B4A"
-backgroundColor = "#F5F6F8"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#1A1F2B"
-borderColor = "#DDE1EA"
-baseRadius = "small"
-chartCategoricalColors = ["#2E5C9A", "#C9A84C", "#1E8E5A", "#B5473A", "#6B7489"]
+base = "dark"
+primaryColor = "#D4AF37"
+backgroundColor = "#0B0F17"
+secondaryBackgroundColor = "#111827"
+textColor = "#E5E7EB"
+borderColor = "#1E293B"
+linkColor = "#38BDF8"
+redColor = "#EF4444"
+greenColor = "#10B981"
+blueColor = "#38BDF8"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "4px"
+baseFontSize = 15
+font = "Inter, sans-serif"
+headingFont = "Inter, sans-serif"
+headingFontWeights = [700, 600, 600]
+codeFont = "JetBrains Mono, monospace"
+dataframeBorderColor = "#1E293B"
+dataframeHeaderBackgroundColor = "#0F1623"
+chartCategoricalColors = ["#38BDF8", "#D4AF37", "#10B981", "#EF4444", "#A78BFA", "#94A3B8"]
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "https://cdn.jsdelivr.net/fontsource/fonts/inter:vf@latest/latin-wght-normal.woff2"
+weight = "100 900"
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono:vf@latest/latin-wght-normal.woff2"
+weight = "100 800"
+
+[theme.sidebar]
+backgroundColor = "#0D121C"
+secondaryBackgroundColor = "#111827"
+borderColor = "#1E293B"
