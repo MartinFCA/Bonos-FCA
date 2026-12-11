@@ -6,7 +6,7 @@ from fca import charts, ui
 from fca.config import TOKENS
 from fca.data import DataError, list_emisiones, list_reports, load_bonds, resumen, trend_curve
 
-ui.page_setup("Plataforma de inversiones", "Renta fija corporativa · Estrategia del comité")
+ui.page_setup("Desglose de Información Financiera, "Renta fija corporativa · Estrategia del comité")
 
 try:
     universo = load_bonds()
@@ -67,7 +67,7 @@ ui.section("Secciones")
 c1, c2, c3, c4 = st.columns(4, gap="medium")
 with c1:
     ui.tile("Bonos corporativos", "Curva IG/HY, ficha técnica por bono, decisiones del comité, grilla de datos y ETFs.",
-            kicker="01 · RENTA FIJA", stat=("Universo", f"{len(df)} bonos" if df is not None else "—"))
+            kicker="01 · RENTA FIJA", stat=("Emisiones", f"{len(df)} bonos" if df is not None else "—"))
     st.page_link("app_pages/bonos.py", label="Abrir dashboard", icon=":material/arrow_forward:")
 with c2:
     ui.tile("Análisis de emisiones", "Evolución histórica de YTM y G-spread de cada emisión, con resumen y comparación.",
