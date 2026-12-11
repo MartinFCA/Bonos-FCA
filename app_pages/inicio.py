@@ -38,7 +38,7 @@ if df is not None:
 
     ui.kpis([
         ("Bonos en seguimiento", f"{len(df)}", f"{df['emisor'].nunique()} emisores", None, None, TOKENS["gold"]),
-        ("YTW promedio", ui.fmt_pct(df["ytw"].mean()), "Universo completo",
+        ("YTW promedio", ui.fmt_pct(df["ytw"].mean()), "Totalidad de Bonos",
          f"{ui.fmt_pp(d_ytw)} 1M" if d_ytw is not None else None, ui.tone_of(d_ytw, tol=0.005), TOKENS["steel"]),
         ("Investment Grade", f"{len(ig)}", f"YTW {ui.fmt_pct(ig['ytw'].mean())}", "IG", "steel", TOKENS["steel"]),
         ("High Yield", f"{len(hy)}", f"YTW {ui.fmt_pct(hy['ytw'].mean())}", "HY", "gold", TOKENS["gold"]),
@@ -49,7 +49,7 @@ if df is not None:
     ui.section("Pulso de mercado")
     core, side = st.columns([0.65, 0.35], gap="medium")
     with core:
-        ui.chart_head("Curva de rendimiento del universo", f"{len(df)} BONOS")
+        ui.chart_head("Curva de rendimiento", f"{len(df)} BONOS")
         st.altair_chart(charts.yield_curve(df, trend_curve(df), height=400, n_labels=3), theme=None, width="stretch")
     with side:
         filas = []
