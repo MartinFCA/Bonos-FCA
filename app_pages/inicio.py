@@ -42,7 +42,7 @@ if df is not None:
          f"{ui.fmt_pp(d_ytw)} 1M" if d_ytw is not None else None, ui.tone_of(d_ytw, tol=0.005), TOKENS["steel"]),
         ("Investment Grade", f"{len(ig)}", f"YTW {ui.fmt_pct(ig['ytw'].mean())}", "IG", "steel", TOKENS["steel"]),
         ("High Yield", f"{len(hy)}", f"YTW {ui.fmt_pct(hy['ytw'].mean())}", "HY", "gold", TOKENS["gold"]),
-        ("Emisiones analizadas", f"{len(emisiones)}", "Series históricas Cbonds", None, None, TOKENS["border_strong"]),
+        ("Emisiones bajo foco", f"{len(emisiones)}", "Series históricas Cbonds", None, None, TOKENS["border_strong"]),
     ])
 
     # ── 2 · Analytical core ──────────────────────────────────────────────────
