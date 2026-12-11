@@ -6,7 +6,7 @@ from fca import charts, ui
 from fca.config import TOKENS
 from fca.data import DataError, list_emisiones, list_reports, load_bonds, resumen, trend_curve
 
-ui.page_setup("Desglose de Información Financiera, "Renta fija corporativa · Estrategia del comité")
+ui.page_setup("Desglose de Información Financiera", "Renta fija corporativa · Estrategia del comité")
 
 try:
     universo = load_bonds()
