@@ -120,7 +120,7 @@ _CSS = f"""
 .fca-strip__delta {{ font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--muted); }}
 
 /* ── KPI cards ────────────────────────────────────────────────────────── */
-.fca-kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 6px; }}
+.fca-kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 6px; }}
 .fca-kpi {{
   position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
   padding: 14px 16px 13px; transition: var(--ease); overflow: hidden;
@@ -257,6 +257,14 @@ def fmt_es(value, decimals: int = 2) -> str:
 
 def fmt_pct(value) -> str:
     return "—" if value is None or pd.isna(value) else f"{fmt_es(value)}%"
+
+
+def fmt_pct_s(value, decimals: int = 2) -> str:
+    """Porcentaje con signo para rendimientos: +1,46% · −0,71%. Evita mostrar '-0,00%'."""
+    if value is None or pd.isna(value):
+        return "—"
+    value = round(value, decimals) + 0.0
+    return f"{'+' if value > 0 else ''}{fmt_es(value, decimals)}%"
 
 
 def fmt_pp(value) -> str:
@@ -484,7 +492,7 @@ def sidebar_status(rows: list[tuple[str, str]]) -> None:
 
 __all__ = [
     "SEGMENT_LABELS", "DECISION_COLORS", "apply_theme", "badge", "bond_cards", "chart_head", "empty_state", "esc",
-    "fmt_bp", "fmt_date", "fmt_es", "fmt_fecha_corta", "fmt_pct", "fmt_pp", "footer", "header", "kpis", "note",
+    "fmt_bp", "fmt_date", "fmt_es", "fmt_fecha_corta", "fmt_pct", "fmt_pct_s", "fmt_pp", "footer", "header", "kpis", "note",
     "page_setup", "panel", "section", "sidebar_brand", "sidebar_section", "sidebar_status", "summary_panel",
     "ticker_strip", "tile", "tone_of",
 ]

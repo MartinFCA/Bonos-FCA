@@ -10,6 +10,7 @@ DATA_DIR = ROOT_DIR / "data"
 
 BONOS_XLSX = DATA_DIR / "bonos.xlsx"
 ETFS_XLSX = DATA_DIR / "etfs.xlsx"
+ETFS_FI_XLSX = DATA_DIR / "etfs_fixed_income.xlsx"
 MARKET_VIEWS_DIR = DATA_DIR / "market_views"
 EMISIONES_DIR = DATA_DIR / "emisiones"
 
@@ -59,6 +60,10 @@ BRAND = {
 # Colores por segmento de crédito: acero para IG, dorado para HY.
 SEGMENT_COLORS = {"IG": TOKENS["steel"], "HY": TOKENS["gold"]}
 SEGMENT_LABELS = {"IG": "Investment Grade", "HY": "High Yield"}
+
+# Familias de ETFs de renta fija (orden de presentación) y su color.
+ETF_FAMILIAS = ["iBonds IG Corp", "iBonds HY", "HY amplio"]
+ETF_FAMILY_COLORS = {"iBonds IG Corp": TOKENS["steel"], "iBonds HY": TOKENS["gold"], "HY amplio": "#A78BFA"}
 
 # Paleta categórica para series múltiples (comparaciones).
 SERIES_COLORS = [TOKENS["steel"], TOKENS["gold"], TOKENS["pos"], "#A78BFA", TOKENS["neg"], TOKENS["text_muted"]]
